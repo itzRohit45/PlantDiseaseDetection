@@ -1,0 +1,65 @@
+# Node.js / React / Next.js
+node_modules/
+.pnp
+.pnp.js
+.next/
+out/
+build/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+.env
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Machine Learning Models and Data 
+# (Git blocks files >100MB, so we MUST ignore the massive model files)
+models/*.h5
+models/*.keras
+models/*.pb
+models/*.pt
+models/*.pth
+models/*.weights
+
+# Application Data & Caches
+prediction_counter.json
+backend/prediction_counter.json
+
+# Image Datasets / Temp Images
+datasets/
+plantvillage/
+*.jpg
+*.jpeg
+*.png
+*.webp
+!frontend/public/
+
+# IDE / OS specific
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Log files
+*.log

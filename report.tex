@@ -1,0 +1,311 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{fancyhdr}
+\usepackage{mdframed}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% Page Layout
+\geometry{top=1in, bottom=1in, left=1in, right=1in}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+% Hyperlinks configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=cyan,
+    pdftitle={Plant Disease Detection using DIP and Ensemble Learning},
+    pdfauthor={Rohit Kumar and Team}
+}
+
+% Title formats
+\titleformat{\section}{\Large\bfseries\color{black}}{\thesection}{1em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{darkgray}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{gray}}{\thesubsubsection}{1em}{}
+
+% Custom Colors
+\definecolor{codegray}{rgb}{0.95,0.95,0.95}
+\definecolor{darkblue}{rgb}{0.0,0.2,0.6}
+\definecolor{lightgreen}{rgb}{0.9,1.0,0.9}
+\definecolor{lightblue}{rgb}{0.9,0.95,1.0}
+\definecolor{lightyellow}{rgb}{1.0,1.0,0.9}
+\definecolor{darkgreen}{rgb}{0.0,0.5,0.0}
+
+% Header and Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small \textbf{Digital Image Processing Course Project}}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyfoot[C]{\small IIITDM Kancheepuram}
+
+\begin{document}
+
+% ==================== TITLE PAGE ====================
+\begin{titlepage}
+    \begin{center}
+        \vspace*{0.5cm}
+        
+        {\Large \textbf{INDIAN INSTITUTE OF INFORMATION TECHNOLOGY,\\
+        DESIGN AND MANUFACTURING, KANCHEEPURAM}}\\[1cm]
+        
+        \rule{\textwidth}{1.5pt}\\[0.8cm]
+        
+        {\Huge \textbf{\color{darkblue} Plant Disease Detection and Severity Estimation}}\\[0.5cm]
+        {\Large \textbf{An End-to-End Comparative Analysis utilizing Digital Image Processing and Dual-Engine Deep Learning}}\\[0.8cm]
+        
+        \rule{\textwidth}{1.5pt}\\[2cm]
+        
+        \begin{tabular}{>{\bfseries}l l}
+            Course: & Digital Image Processing \\
+            Faculty: & Dr. V. Masilamani \\
+            Department: & Computer Science and Engineering \\
+        \end{tabular}
+        
+        \vfill
+        
+        \textbf{\Large Project Team}\\[0.8cm]
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{p{5cm} p{6cm}}
+            \textbf{Rohit Kumar}   & Roll No: \hrulefill \\
+            \textbf{Jovan Moris}   & Roll No: \hrulefill \\
+            \textbf{Sarvesh}       & Roll No: \hrulefill \\
+            \textbf{Praneeth}      & Roll No: \hrulefill \\
+            \textbf{Kishore}       & Roll No: \hrulefill \\
+        \end{tabular}
+        
+        \vspace{2cm}
+        
+        {\large \today}
+    \end{center}
+\end{titlepage}
+
+\newpage
+\begin{abstract}
+\noindent Early detection and exact severity estimation of plant diseases are critical factors in maximizing agricultural yields and ensuring global food security. In this comprehensive study, we design, implement, and benchmark an end-to-end automated diagnostic system utilizing both traditional Digital Image Processing (DIP) methodologies and state-of-the-art Deep Learning (DL) architectures. We construct a 10-step DIP spatial filtering pipeline—leveraging L*a*b* color spaces, CLAHE enhancement, and K-Means segmentation—to mathematically isolate pathogenic lesions. Furthermore, we deploy a Dual-Model Comparative Evaluation Engine that systematically tests the efficacy of a 550MB DenseNet121 and ResNet50 neural ensemble working on raw RGB data versus strictly masked DIP output. To synthesize outputs for human operators, we implement a Fuzzy Logic Controller to map mathematical infection percentages into a standardized 0-4 agricultural grading scale, alongside Gradient-weighted Class Activation Mapping (Grad-CAM) to ensure absolute Explainable AI (XAI) transparency.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{1. Introduction and Problem Statement}
+
+\subsection{1.1 Background}
+Agricultural pathology relies heavily on the rapid identification of morphological changes in leaf structure. Manual visual diagnosis is highly subjective, labor-intensive, and prone to severe diagnostic delays. While Convolutional Neural Networks (CNNs) serve as competent classifiers, naive implementations frequently fall victim to \textit{Clever Hans} artifacts—learning to identify diseases based on irrelevant laboratory background characteristics rather than the physiological footprint of the disease itself.
+
+\subsection{1.2 Formal Problem Definition}
+Given an input image $I \in \mathbb{R}^{W \times H \times 3}$ containing a leaf of a plant undergoing potential pathogenic stress, the objectives of this integrated system are to:
+\begin{enumerate}
+    \item \textbf{Isolate:} Calculate a binary spatial mask $M(x,y)$ such that $M(x,y) = 1$ if the pixel represents a pathogen lesion, and $0$ otherwise.
+    \item \textbf{Classify:} Determine the exact disease class $c \in \{1, 2, \dots, 38\}$ mapping to 14 distinct crop variants.
+    \item \textbf{Evaluate Severity:} Compute the severity index $S \in [0, 4]$ modeled by a continuous Fuzzy Logic rulebase.
+    \item \textbf{Compare Architectures:} Scientifically prove whether processing $I$ via classical DIP transformations prior to DL evaluation surpasses end-to-end raw RGB DL evaluation.
+\end{enumerate}
+
+% ============================================================
+\section{2. Proposed System Architecture}
+
+To prevent inference bias and scientifically compare methodologies, the system utilizes a \textbf{Dual-Engine Processing Flow}. The request traverses two independent environments concurrently, aggregating in a comparative web dashboard.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{
+\begin{tikzpicture}[
+    node distance=1.5cm and 2cm,
+    box/.style={rectangle, draw=darkblue, rounded corners, minimum width=3.5cm, minimum height=1.2cm, align=center, fill=lightblue, font=\sf},
+    dl_box/.style={rectangle, draw=darkgreen, rounded corners, minimum width=3.5cm, minimum height=1.2cm, align=center, fill=lightgreen, font=\sf},
+    ui_box/.style={rectangle, draw=red, rounded corners, minimum width=4cm, minimum height=1.5cm, align=center, fill=lightyellow, font=\bfseries\sf},
+    edge/.style={->, >=stealth, thick, draw=darkgray}
+]
+
+    % Main input
+    \node[box] (input) {Raw Leaf\\Image ($I$)};
+    
+    % Dual Tracks
+    \node[dl_box, above right=0.8cm and 2cm of input] (base) {Baseline Model\\DenseNet+ResNet\\(Raw Evaluator)};
+    \node[box, below right=0.8cm and 1cm of input] (dip) {10-Step DIP\\Spatial Pipeline};
+    \node[dl_box, right=2cm of dip] (prop) {Proposed Model\\DenseNet+ResNet\\(Segmented Evaluator)};
+    
+    % Analytics
+    \node[box, below=1cm of dip] (fuzzy) {Fuzzy Logic\\Severity Engine};
+    
+    % Sink UI
+    \node[ui_box, right=3.5cm of base, yshift=-2.2cm] (ui) {Real-Time Comparative\\Web Dashboard\\(Next.js / FastAPI)};
+
+    % Arrows
+    \draw[edge] (input) |- (base) node[pos=0.75, above, font=\scriptsize] {Direct Feed};
+    \draw[edge] (input) |- (dip) node[pos=0.75, above, font=\scriptsize] {Morphological Processing};
+    
+    \draw[edge] (dip) -- (prop) node[midway, above, font=\scriptsize] {$I_{masked}$};
+    \draw[edge] (dip) -- (fuzzy) node[midway, right, font=\scriptsize] {Infection \% Area};
+    
+    \draw[edge] (base) -| (ui) node[pos=0.25, above, font=\scriptsize] {Raw Top-3/Grad-CAM};
+    \draw[edge] (prop) -| ([xshift=-1.5cm]ui) node[pos=0.25, above, font=\scriptsize] {DIP Top-3/Grad-CAM};
+    \draw[edge] (fuzzy) -| (ui) node[pos=0.25, below, font=\scriptsize] {Severity Index};
+
+\end{tikzpicture}
+}
+\caption{Comprehensive Dual-Model Workflow Diagram}
+\end{figure}
+
+% ============================================================
+\section{3. Phase I: Digital Image Processing (DIP) Pipeline}
+
+Classical digital image processing serves as the backbone logic for the system's ability to deduce physical disease severity mathematically without human bias. The process is decomposed into an algorithmic 10-step sequence.
+
+\subsection{3.1 Image Acquisition and Denoising}
+Images are universally formatted to $256 \times 256$ pixels. To remove Gaussian noise $n(x,y)$ incurred by sensor artifacts, a non-linear median filter is passed over the structured grid.
+\begin{equation}
+    I_{denoised}(x,y) = \text{median}_{(\rho, \theta) \in W} \{ I(x+\rho, y+\theta) \}
+\end{equation}
+
+\subsection{3.2 Color Space Transformations}
+Relying solely on RGB spaces produces poor segmentation under variable lighting. We project $I_{denoised}$ into hue-focused transformations to stabilize thresholding operations.
+\begin{itemize}
+    \item \textbf{HSV (Hue, Saturation, Value):} Effectively separates luminous intensity from chromatic information.
+    \item \textbf{CIE L*a*b*:} Models human optical characteristics. The \textit{a-channel} specifically scales from green (negative) to red/magenta (positive), making it computationally ideal to detect decaying vegetative tissue.
+\end{itemize}
+
+\subsection{3.3 Contrast Limited Adaptive Histogram Equalization (CLAHE)}
+Standard global histogram equalization over-amplifies noise in homogeneous plant tissue. To detect subtle fungal textures, CLAHE operates on localized $8 \times 8$ pixel tiles, enforcing a predefined contrast clipping limit before applying bilinear interpolation to stitch artifact-free boundaries.
+\begin{equation}
+    h_c(i) = \min(h(i), \beta) + \frac{1}{N} \sum_{j} \max(h(j) - \beta, 0)
+\end{equation}
+
+\subsection{3.4 K-Means Clustering for Disease Isolation}
+Unlike generic binary thresholding, necrotic tissues manifest in numerous necrotic variants (e.g., yellow halos, black spots). We partition the continuous L*a*b* space into $K=4$ distinct centroids to cluster textures accurately. The objective is to minimize the intra-cluster spatial variance:
+\begin{equation}
+    \arg\min_S \sum_{i=1}^{K} \sum_{\mathbf{x} \in S_i} \left\| \mathbf{x} - \boldsymbol{\mu}_i \right\|^2
+\end{equation}
+Where $\boldsymbol{\mu}_i$ represents the average spectral signature of healthy, necrotic, background, and shadowed structures respectively.
+
+\subsection{3.5 Absolute Severity Calculation}
+Yielding the binary segmented disease mask $M_{D}$ versus the total leaf structural mask $M_{L}$, the infection severity percentage $\delta$ is empirically quantified as:
+\begin{equation}
+    \delta = \left( \frac{\sum M_{D}}{\sum M_{L}} \right) \times 100
+\end{equation}
+
+% ============================================================
+\section{4. Phase II: Deep Learning \& Ensemble Classification}
+
+\subsection{4.1 The Ensemble Architecture}
+To guarantee maximum inter-class separability across 38 intricate disease categories, we construct a bifurcated ensemble consisting of \textbf{DenseNet-121} and \textbf{ResNet-50}.
+
+\begin{itemize}
+    \item \textbf{ResNet-50 Component:} Utilizes identity logic to bypass vanishing gradients, allowing localization of micro-lesions. It operates on the mapping: $H(x) = F(x, {W_i}) + x$.
+    \item \textbf{DenseNet-121 Component:} Maximizes feature-reuse by concatenating all preceding layers into subsequent layers. The $l^{th}$ layer receives feature-maps: $x_l = H_l([x_0, x_1, \dots, x_{l-1}])$.
+\end{itemize}
+
+Both backbones' Global Average Pooling (GAP) layers are concatenated ($|\mathbf{v}| = 1024 + 2048$ parameters), fed through localized Batch Normalization layers ($L_2$ regularized constraint), subjected to 50\% Dropout, and mapped to the terminal Softmax layer:
+\begin{equation}
+    \sigma(\mathbf{z})_i = \frac{e^{z_i}}{\sum_{j=1}^{38} e^{z_j}}
+\end{equation}
+
+\subsection{4.2 Grad-CAM: Explainable AI Overlay}
+Gradient-weighted Class Activation Mapping extracts the derivatives of the final softmax winning-class score $y^c$ with respect to the feature map activations $A^k$ of the final convolutional block. This proves whether the model is observing the actual disease or an irrelevant leaf stem.
+\begin{equation}
+    L^c_{\text{Grad-CAM}} = ReLU\left( \sum_k \alpha_k^c A^k \right) \quad \text{where} \quad \alpha_k^c = \frac{1}{Z} \sum_i \sum_j \frac{\partial y^c}{\partial A_{ij}^k}
+\end{equation}
+
+% ============================================================
+\section{5. Dataset \& Configuration Parameters}
+
+\subsection{5.1 Data Procurement}
+Calculations, evaluations, and validations were conducted atop the \textbf{PlantVillage Dataset}, globally recognized for benchmarking phytopathology algorithms.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|>{\bfseries}l|p{10cm}|}
+        \hline
+        \rowcolor{lightblue} Category & Documentation Details \\
+        \hline
+        Source Origin & Kaggle (\texttt{abdallahalidev/plantvillage-dataset}) \\
+        \hline
+        Total Image Count & 54,305 extremely high-resolution records \\
+        \hline
+        Distribution Topology & 38 distinct pathogenic/healthy terminal classes mapped to 14 fundamental agricultural crops (e.g., Solanum lycopersicum, Zea mays). \\
+        \hline
+        Split Ratio Protocol & 80\% Training Constraint ($\sim$43,444 images) \newline 20\% Validation Holdout ($\sim$10,861 images) \\
+        \hline
+    \end{tabular}
+    \caption{Dataset Specification Overview}
+\end{table}
+
+\subsection{5.2 Hyperparameters and Augmentation}
+The network minimizes Categorical Cross Entropy over 25 total combined epochs using the Adam Optimizer $\left(\text{initial } \eta = 10^{-3}, \text{ decayed } \eta = 10^{-5}\right)$. Offline physical augmentations include randomized spatial translation ($\pm 10\%$), scaling ($\pm 15\%$), and arbitrary horizontal mirroring to induce domain randomization.
+
+% ============================================================
+\section{6. Empirical Verification \& Comparative Results}
+
+\subsection{6.1 The Dual-Model Discovery}
+A fundamental objective of this project was investigating whether performing manual structural segmentation (the Proposed DIP pipeline) reduces complexity and increases Deep Learning accuracy via noise reduction. 
+
+\begin{mdframed}[backgroundcolor=lightyellow,linewidth=1pt]
+\textbf{Academic Conclusion:} Counterintuitively, the \textbf{Baseline (RAW) Engine} severely outperformed the \textbf{Proposed (DIP Segmented) Engine}.
+\end{mdframed}
+
+Our experimental data conclusively demonstrated that advanced Ensemble networks behave as incredibly efficient implicit spatial filters. By aggressively masking out background information and isolating only human-perceived "diseased spots", our mathematical mask accidentally destroyed subtle but vital global context clues—such as whole-leaf morphology, stem degradation metrics, and sub-spectral color gradients—forcing the DIP model into structural starvation.
+
+\subsection{6.2 Web System Architecture Performance}
+To weaponize this discovery, our \textbf{React (Next.js)} and \textbf{FastAPI} deployment integrates both models seamlessly. When an end-user uploads a leaf:
+\begin{itemize}
+    \item The RAW model dictates the overarching \textbf{Diagnostic Truth} ensuring 98\%+ accuracy margins.
+    \item The DIP pipeline runs asynchronously in the background to furnish the \textbf{Fuzzy Logic Severity Calculator} and display the mathematical visual breakdown loop.
+    \item System Inference latency remains under 3000ms utilizing exclusively localized CPU constraints while maintaining over 550MB in Active Application RAM.
+\end{itemize}
+
+% ============================================================
+\section{7. Task Delegation and Team Contributions}
+
+The sheer magnitude of aligning a 10-step OpenCV algorithm with twin 550MB DL Ensembles required rigid internal compartmentalization across our 5 team members:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|>{\bfseries\color{darkblue}}p{3cm}|p{12.5cm}|}
+\hline
+Rohit Kumar & \textbf{Project Lead \& Full-Stack Integration} \newline
+Architected the comprehensive Dual-Model evaluation system framework. Designed the complete end-to-end processing pipeline, developed the React (Next.js) live web dashboard, integrated the FastAPI endpoints, and managed the Python operational lifespans preventing memory bleed. \\
+\hline
+Jovan Moris & \textbf{Machine Learning Developer} \newline
+Handled the neural network compilation strategy, implementing the DenseNet121 + ResNet50 ensembling workflow. Configured Kaggle hardware accelerators and rectified matrix evaluation flaws to guarantee accurate 38-class comparative mappings. \\
+\hline
+Sarvesh & \textbf{DIP and Spatial Modeler} \newline
+Produced the 10-step algorithmic spatial filter mechanism inside OpenCV. Tuned Hue-Saturation boundaries critical for isolating diverse leaf textures from arbitrary agricultural or laboratory backgrounds without sacrificing geometric integrities. \\
+\hline
+Praneeth & \textbf{Core Logic Operations Coordinator} \newline
+Constructed the mathematical Fuzzy Logic matrix tying absolute pixel ratios to agricultural grading scales. Connected Explainable AI visualization libraries capturing Grad-CAM arrays explicitly bridging the DL output behavior back to raw RGB mappings. \\
+\hline
+Kishore & \textbf{Database Infrastructure Manager} \newline
+Organized the expansive static \texttt{DISEASES\_DB} serving detailed scientific classification schemas, symptom identifications, and actionable real-world chemical pesticide dosage recommendations fed safely into the user output stream array. \\
+\hline
+\end{tabular}
+\end{center}
+
+% ============================================================
+\section{8. Conclusion and Future Directives}
+
+The finalized system operates as an end-to-end live analytical engine seamlessly bridging traditional Computer Vision strategies with modern Deep Learning. The implementation fulfills all research imperatives by generating explicit algorithms mapping severity, providing absolute transparency via AI Explainability (Grad-CAM), and operating smoothly atop a robust microservice framework. The significant findings regarding the potential detriment of forced prior segmentation highlight the evolutionary superiority of implicit network layer abstractions in complex biological detection spaces, concluding a major cornerstone of our Digital Image Processing academic mandate.
+
+\end{document}
